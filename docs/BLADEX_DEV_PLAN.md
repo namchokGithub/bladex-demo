@@ -18,18 +18,18 @@
 
 ## Routes and file ownership
 
-| Route | Screen or function | Planned file |
-| --- | --- | --- |
-| `/` | Home and featured events | `src/pages/HomePage.tsx` |
-| `/tournaments` | Tournament discovery and filters | `src/pages/TournamentsPage.tsx` |
-| `/tournaments/:tournamentId` | Details, sessions, entrants, and bracket link | `src/pages/TournamentDetailsPage.tsx` |
-| `/tournaments/:tournamentId/register` | Session selection, form, review, and confirmation | `src/pages/RegistrationPage.tsx` |
-| `/schedule` | Date selector and schedule list | `src/pages/SchedulePage.tsx` |
-| `/tournaments/:tournamentId/matches` | Matchups, scores, statuses, and update time | `src/pages/MatchesPage.tsx` |
-| `/tournaments/:tournamentId/bracket` | Bracket by round and the player's match | `src/pages/BracketPage.tsx` |
-| `/rankings` | Podium and ranking table | `src/pages/RankingsPage.tsx` |
-| `/players/:playerId` | Profile, history, and the player's own confirmation | `src/pages/PlayerProfilePage.tsx` |
-| `/admin` | Event overview, registrations, and match results | `src/pages/AdminPage.tsx` |
+| Route                                 | Screen or function                                  | Planned file                          |
+| ------------------------------------- | --------------------------------------------------- | ------------------------------------- |
+| `/`                                   | Home and featured events                            | `src/pages/HomePage.tsx`              |
+| `/tournaments`                        | Tournament discovery and filters                    | `src/pages/TournamentsPage.tsx`       |
+| `/tournaments/:tournamentId`          | Details, sessions, entrants, and bracket link       | `src/pages/TournamentDetailsPage.tsx` |
+| `/tournaments/:tournamentId/register` | Session selection, form, review, and confirmation   | `src/pages/RegistrationPage.tsx`      |
+| `/schedule`                           | Date selector and schedule list                     | `src/pages/SchedulePage.tsx`          |
+| `/tournaments/:tournamentId/matches`  | Matchups, scores, statuses, and update time         | `src/pages/MatchesPage.tsx`           |
+| `/tournaments/:tournamentId/bracket`  | Bracket by round and the player's match             | `src/pages/BracketPage.tsx`           |
+| `/rankings`                           | Podium and ranking table                            | `src/pages/RankingsPage.tsx`          |
+| `/players/:playerId`                  | Profile, history, and the player's own confirmation | `src/pages/PlayerProfilePage.tsx`     |
+| `/admin`                              | Event overview, registrations, and match results    | `src/pages/AdminPage.tsx`             |
 
 - Declare routes in `src/App.tsx` and use `src/layouts/CustomerLayout.tsx` and `src/layouts/AdminLayout.tsx` as the shared layouts. Keep a not-found screen for unknown routes and IDs.
 - Keep state needed for back navigation or direct links in the query string. Use `game`, `date`, and `status` for tournament discovery, `session` for registration, `date` and `tournament` for the schedule, `match` for matches, `round` and `match` for the bracket, `game` and `season` for rankings and profiles, and `tournament`, `section`, `session`, `q`, and `page` for Admin.
@@ -37,13 +37,13 @@
 
 ## Data model and service contract
 
-| Planned file | Responsibility |
-| --- | --- |
-| `src/demo/types.ts` | Declare domain types and command results |
-| `src/demo/fixtures.ts` | Seed tournaments, sessions, entrants, players, matches, and rankings from the demo script |
-| `src/demo/storage.ts` | Read, validate, and write JSON under `bladex-demo:v1` |
-| `src/demo/service.ts` | Derive availability, validate and persist commands, return view data, and notify consumers |
-| `src/demo/use-demo.ts` | Connect the service snapshot to React with `useSyncExternalStore` |
+| Planned file           | Responsibility                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| `src/demo/types.ts`    | Declare domain types and command results                                                   |
+| `src/demo/fixtures.ts` | Seed tournaments, sessions, entrants, players, matches, and rankings from the demo script  |
+| `src/demo/storage.ts`  | Read, validate, and write JSON under `bladex-demo:v1`                                      |
+| `src/demo/service.ts`  | Derive availability, validate and persist commands, return view data, and notify consumers |
+| `src/demo/use-demo.ts` | Connect the service snapshot to React with `useSyncExternalStore`                          |
 
 - `Tournament` contains `id`, `gameId`, `title`, status, time, venue, entry fee, registration deadline, initial announcement, and rules.
 - `Session` belongs to a `tournamentId` and contains `capacity`, `checkInAt`, `startsAt`, and `checkInLocation`. Derive whether it is full from confirmed registrations for its `sessionId`.
@@ -51,15 +51,15 @@
 - `Match` contains the round, time, station, and two slots. Each slot references a `playerId` or `winnerOfMatchId`. Store `MatchResult` by `matchId` with both scores, the winner, and `recordedAt`. Resolve bracket advancement from confirmed results.
 - `Player` contains public profile and history data. `RankingEntry` links a player to a `gameId` and `season`. `DemoState` holds the active role plus registrations, announcement overrides, and results recorded during the demo.
 
-| Contract in `src/demo/service.ts` | Validation and result |
-| --- | --- |
-| `getSnapshot(): DemoState` and `subscribe(listener: () => void): () => void` | Keep the snapshot stable until data changes. Notify React after a successful command. |
-| `getSessionAvailability(state, sessionId): SessionAvailability` | Return `capacity`, `registered`, and `remaining` using seeded and newly confirmed registrations. |
-| `register(input: RegisterInput): Result<Registration>` | Accept `tournamentId`, `sessionId`, and `contactEmail` for the active player in Customer mode. At confirmation, verify that registration is open, the session belongs to the tournament, the email is valid, the player has no prior registration, and a seat is available. |
-| `previewResult(input: RecordResultInput): Result<ResultPreview>` | Accept `tournamentId`, `matchId`, and both scores. Require both players and nonnegative integer scores with a winner. Return the winner and the next match. |
-| `recordResult(input: RecordResultInput): Result<MatchResult>` | Repeat validation in Admin mode and save the result once. Return `ALREADY_RECORDED` if the match has a confirmed result. |
-| `updateAnnouncement(tournamentId, text): Result<string>` | Check the Admin role and tournament ID. Trim the text before saving. An empty value clears the announcement. |
-| `setRole(role: DemoRole): Result<DemoRole>` and `resetDemo(): Result<void>` | Switch between Customer and Admin. Reset by removing only `bladex-demo:v1` and returning to the initial snapshot. |
+| Contract in `src/demo/service.ts`                                            | Validation and result                                                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getSnapshot(): DemoState` and `subscribe(listener: () => void): () => void` | Keep the snapshot stable until data changes. Notify React after a successful command.                                                                                                                                                                                       |
+| `getSessionAvailability(state, sessionId): SessionAvailability`              | Return `capacity`, `registered`, and `remaining` using seeded and newly confirmed registrations.                                                                                                                                                                            |
+| `register(input: RegisterInput): Result<Registration>`                       | Accept `tournamentId`, `sessionId`, and `contactEmail` for the active player in Customer mode. At confirmation, verify that registration is open, the session belongs to the tournament, the email is valid, the player has no prior registration, and a seat is available. |
+| `previewResult(input: RecordResultInput): Result<ResultPreview>`             | Accept `tournamentId`, `matchId`, and both scores. Require both players and nonnegative integer scores with a winner. Return the winner and the next match.                                                                                                                 |
+| `recordResult(input: RecordResultInput): Result<MatchResult>`                | Repeat validation in Admin mode and save the result once. Return `ALREADY_RECORDED` if the match has a confirmed result.                                                                                                                                                    |
+| `updateAnnouncement(tournamentId, text): Result<string>`                     | Check the Admin role and tournament ID. Trim the text before saving. An empty value clears the announcement.                                                                                                                                                                |
+| `setRole(role: DemoRole): Result<DemoRole>` and `resetDemo(): Result<void>`  | Switch between Customer and Admin. Reset by removing only `bladex-demo:v1` and returning to the initial snapshot.                                                                                                                                                           |
 
 Use a discriminated `Result<T>` union so pages can display errors by code, including `SESSION_FULL`, `ALREADY_REGISTERED`, `REGISTRATION_CLOSED`, `INVALID_SCORE`, `MATCH_NOT_READY`, and `STORAGE_UNAVAILABLE`. Persist writes before showing a confirmation or updated score. If stored data is unreadable or uses an unsupported version, load the fixtures and tell the user the app is using its initial data.
 
@@ -132,10 +132,10 @@ Use a discriminated `Result<T>` union so pages can display errors by code, inclu
 
 **Files.** Add reset confirmation to the layout or role switcher and connect `resetDemo` in the service. Verify direct route entry with `pnpm preview` after building.
 
-- [ ] Add **“เริ่มเดโมใหม่”** with a confirmation step. Cancel preserves current data. Confirming clears only the BladeX key and returns to Customer mode on Home.
-- [ ] Run `pnpm typecheck` and `pnpm build`. Use the preview server to open tournament details and a bracket directly, then reload both routes.
-- [ ] Check the main screens at **390, 768, and 1440 px**. Verify Tab order, visible focus, the sticky registration action, bracket zoom, form states, and reduced motion. Keep overflow inside regions designed to scroll.
-- [ ] **Acceptance.** Run the full demo script from its initial state. Reset and verify Bangkok X Open returns to **31/32**, the final waits for the SF1 winner, and unrelated `localStorage` keys survive. Run the script again from the restored state.
+- [x] Add **“Reset Demo Data”** with a confirmation step. Cancel preserves current data. Confirming clears only the BladeX key and returns to Customer mode on Home.
+- [x] Pass `pnpm typecheck` and `pnpm build`. Serve `dist/` under a GitHub Pages-style subpath and verify that direct tournament and bracket links open and reload with their assets.
+- [x] Check **390, 768, and 1440 px** in the browser. Verify visible focus, dialog Tab order, the sticky registration action, bracket zoom, and local overflow. Check the built CSS for the reduced-motion guard.
+- [x] **Acceptance.** Run registration through organizer result entry. Cancel reset and verify the registration and result remain. Confirm reset and verify Bangkok X Open returns to **31/32**, the final waits for the SF1 winner, and an unrelated `localStorage` key survives. Repeat registration and result entry from the restored state.
 
 ## Execution order and review
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ClipboardList, LayoutDashboard, LogOut, PanelLeftClose, PanelLeftOpen, ShieldCheck, Swords } from 'lucide-react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router'
+import { ResetDemoButton } from '@/components/ResetDemoButton'
 import { buttonVariants, Button } from '@/components/ui/button'
 import { setRole } from '@/demo/service'
 import type { DemoRole } from '@/demo/types'
@@ -115,6 +116,9 @@ export function AdminLayout() {
           )}
         </main>
       </div>
+      <footer className="page-container flex justify-end border-t py-4">
+        <ResetDemoButton />
+      </footer>
     </div>
   )
 }

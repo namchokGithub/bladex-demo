@@ -1,5 +1,6 @@
 import { House, ShieldCheck, Swords, Trophy, UserRound } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
+import { ResetDemoButton } from '@/components/ResetDemoButton'
 import { buttonVariants } from '@/components/ui/button'
 import { Brand } from './Brand'
 import { SkipLink } from './SkipLink'
@@ -56,6 +57,9 @@ export function CustomerLayout() {
       <main id="main-content" tabIndex={-1} className="page-container py-6 sm:py-10">
         <Outlet />
       </main>
+      <footer className="page-container flex justify-end border-t py-4">
+        <ResetDemoButton />
+      </footer>
       <CustomerNavigation mobile />
     </div>
   )

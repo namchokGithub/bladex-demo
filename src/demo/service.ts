@@ -1,5 +1,5 @@
 import { DEMO_NOW, DEMO_PLAYER_ID, matches, players, seededRegistrations, seededResults, sessions, tournaments } from './fixtures'
-import { getBrowserStorage, readDemoData, writeDemoData } from './storage'
+import { getBrowserStorage, readDemoData, removeDemoData, writeDemoData } from './storage'
 import type { DemoStorage } from './storage'
 import type {
   DemoData, DemoRole, DemoState, Match, MatchResult, MatchResultError, MatchSlot, Player,
@@ -49,6 +49,12 @@ export function createDemoService(storage: DemoStorage | undefined) {
       }
     },
     persistDemoData,
+    resetDemo(): Result<void, 'STORAGE_UNAVAILABLE'> {
+      if (!removeDemoData(storage)) return { ok: false, error: 'STORAGE_UNAVAILABLE' }
+
+      publish({ ...initialData, storageStatus: 'ready' })
+      return { ok: true, value: undefined }
+    },
     setRole(role: DemoRole): Result<DemoRole, 'STORAGE_UNAVAILABLE'> {
       const latest = readSnapshot(storage)
       if (latest.storageStatus === 'unavailable') return { ok: false, error: 'STORAGE_UNAVAILABLE' }
@@ -133,7 +139,7 @@ export function createDemoService(storage: DemoStorage | undefined) {
 }
 
 export const {
-  getSnapshot, subscribe, persistDemoData, register, setRole, updateAnnouncement, previewResult, recordResult,
+  getSnapshot, subscribe, persistDemoData, resetDemo, register, setRole, updateAnnouncement, previewResult, recordResult,
 } =
   createDemoService(getBrowserStorage())
 

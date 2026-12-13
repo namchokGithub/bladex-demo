@@ -3,7 +3,7 @@ import type { DemoData, MatchResult, Registration } from './types'
 export const DEMO_STORAGE_KEY = 'bladex-demo:v1'
 const storageVersion = 1
 
-export type DemoStorage = Pick<Storage, 'getItem' | 'setItem'>
+export type DemoStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 type LoadResult =
   | { status: 'empty' | 'recovered' | 'unavailable' }
@@ -88,6 +88,17 @@ export function writeDemoData(storage: DemoStorage | undefined, data: DemoData):
       version: storageVersion,
       data: { role, registrations, announcements, results },
     }))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function removeDemoData(storage: DemoStorage | undefined): boolean {
+  if (!storage) return false
+
+  try {
+    storage.removeItem(DEMO_STORAGE_KEY)
     return true
   } catch {
     return false
