@@ -114,10 +114,10 @@ Use a discriminated `Result<T>` union so pages can display errors by code, inclu
 
 **Files.** Create `src/components/admin/MatchResultForm.tsx`, `src/pages/MatchesPage.tsx`, `src/pages/BracketPage.tsx`, and `src/components/MatchCard.tsx`. Connect `previewResult` and `recordResult` in the service.
 
-- [ ] Let the organizer select a match with both players, enter scores, and preview the winner and next match before confirming. Cancel returns to the form with no result saved.
-- [ ] Read matchups, times, stations, scores, and update times from the same snapshot as Admin. Show **“รอแข่ง”**, **“กำลังแข่ง”**, and **“จบแล้ว”** as status text. Retain active filters and the reading position when results update.
-- [ ] Build the bracket from quarterfinals to the final. On desktop, contain scrolling within the bracket and provide zoom in, zoom out, and reset controls. On mobile, provide round tabs and **“คู่ของฉัน”**. If the player is eliminated, open their latest result.
-- [ ] **Acceptance.** Reject negative, fractional, and tied scores. Enter **4–2**, cancel, and confirm that the final still waits for the SF1 winner. Confirm the result and verify **NOVA faces RIN** in the final at **Station 1 at 15:30**. **“คู่ของฉัน”** opens that match. The match listing shows the same result and update time.
+- [x] Let the organizer select a match with both players, enter scores, and preview the winner and next match before confirming. Cancel returns to the form with no result saved.
+- [x] Read matchups, times, stations, scores, and update times from the same snapshot as Admin. Show **“รอแข่ง”**, **“กำลังแข่ง”**, and **“จบแล้ว”** as status text. Retain active filters and the reading position when results update.
+- [x] Build the bracket from quarterfinals to the final. On desktop, contain scrolling within the bracket and provide zoom in, zoom out, and reset controls. On mobile, provide round tabs and **“คู่ของฉัน”**. If the player is eliminated, open their latest result.
+- [x] **Acceptance.** Reject negative, fractional, and tied scores. Enter **4–2**, cancel, and confirm that the final still waits for the SF1 winner. Confirm the result and verify **NOVA faces RIN** in the final at **Station 1 at 15:30**. **“คู่ของฉัน”** opens that match. The match listing shows the same result and update time.
 
 ### 7. Build rankings and player profiles
 
@@ -126,7 +126,7 @@ Use a discriminated `Result<T>` union so pages can display errors by code, inclu
 - [x] Rank players by points within one game and season. Use the same data for the podium and table. Add name search and **“อันดับของฉัน”**. Searching the table keeps the season podium visible.
 - [x] Carry game and season to the profile through the URL. Show rank tier, points, win–loss statistics, completed event history, and links to past results. Show the update date and **“นับเฉพาะงานที่จบแล้ว”**.
 - [x] **Acceptance.** Beyblade X in 2026 lists **RIN 1,320, KAI 1,260, and NOVA 1,240** in that order. NOVA is **Gold with 18 wins, 6 losses, and a 75% win rate**. Verify Card Games ranks MINT, ACE, and PLOY. Verify public profiles omit receipts and the X Weekly history link opens its result.
-- [ ] **Integration check after Task 6.** Record SF1 through the organizer flow and verify the season points stay as seeded.
+- [x] **Integration check after Task 6.** Record SF1 through the organizer flow and compare the season table before and after. Verified that **RIN 1,320, KAI 1,260, and NOVA 1,240** kept the same scores and ranks.
 
 ### 8. Add reset and verify the integrated app
 

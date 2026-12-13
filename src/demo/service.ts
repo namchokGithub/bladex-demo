@@ -2,7 +2,8 @@ import { DEMO_NOW, DEMO_PLAYER_ID, matches, players, seededRegistrations, seeded
 import { getBrowserStorage, readDemoData, writeDemoData } from './storage'
 import type { DemoStorage } from './storage'
 import type {
-  DemoData, DemoRole, DemoState, MatchSlot, Player, RegisterInput, Registration, RegistrationError, Result,
+  DemoData, DemoRole, DemoState, Match, MatchResult, MatchResultError, MatchSlot, Player,
+  RecordResultInput, RegisterInput, Registration, RegistrationError, Result,
   Session, SessionAvailability, Tournament,
 } from './types'
 
@@ -70,6 +71,30 @@ export function createDemoService(storage: DemoStorage | undefined) {
         ? { ok: true, value: announcement }
         : { ok: false, error: 'STORAGE_UNAVAILABLE' }
     },
+    previewResult(input: RecordResultInput): Result<ResultPreview, MatchResultError> {
+      return reviewMatchResult(snapshot, input)
+    },
+    recordResult(input: RecordResultInput): Result<MatchResult, MatchResultError> {
+      const latest = readSnapshot(storage)
+      if (latest.storageStatus === 'unavailable') return { ok: false, error: 'STORAGE_UNAVAILABLE' }
+
+      const preview = reviewMatchResult(latest, input)
+      if (!preview.ok) {
+        if (JSON.stringify(latest) !== JSON.stringify(snapshot)) publish(latest)
+        return preview
+      }
+
+      const { match, scores, winner } = preview.value
+      const result: MatchResult = {
+        matchId: match.id,
+        scores,
+        winnerId: winner.id,
+        recordedAt: Date.parse(match.startsAt) > Date.parse(DEMO_NOW) ? match.startsAt : DEMO_NOW,
+      }
+      return persistDemoData({ ...latest, results: [...latest.results, result] })
+        ? { ok: true, value: result }
+        : { ok: false, error: 'STORAGE_UNAVAILABLE' }
+    },
     register(input: RegisterInput): Result<Registration, RegistrationError> {
       const latest = readSnapshot(storage)
       if (latest.storageStatus === 'unavailable') return { ok: false, error: 'STORAGE_UNAVAILABLE' }
@@ -107,7 +132,9 @@ export function createDemoService(storage: DemoStorage | undefined) {
   }
 }
 
-export const { getSnapshot, subscribe, persistDemoData, register, setRole, updateAnnouncement } =
+export const {
+  getSnapshot, subscribe, persistDemoData, register, setRole, updateAnnouncement, previewResult, recordResult,
+} =
   createDemoService(getBrowserStorage())
 
 function allRegistrations(state: DemoState) {
@@ -234,6 +261,20 @@ type ResolvedMatchSlot =
   | { kind: 'player'; player: Player }
   | { kind: 'pending'; sourceLabel: string }
 
+export interface MatchView {
+  match: Match
+  sides: readonly [ResolvedMatchSlot, ResolvedMatchSlot]
+  status: 'scheduled' | 'in-progress' | 'completed'
+  result: MatchResult | undefined
+}
+
+export interface ResultPreview {
+  match: Match
+  winner: Player
+  scores: MatchResult['scores']
+  next?: { match: Match; opponent: ResolvedMatchSlot }
+}
+
 function findResult(state: DemoState, matchId: string) {
   return seededResults.find((result) => result.matchId === matchId) ??
     state.results.find((result) => result.matchId === matchId)
@@ -260,14 +301,69 @@ function resolveSlot(state: DemoState, slot: MatchSlot): ResolvedMatchSlot {
   return player ? { kind: 'player', player } : { kind: 'pending', sourceLabel: playerId }
 }
 
-export function getMatchView(state: DemoState, matchId: string) {
-  const match = matches.find(({ id }) => id === matchId)
-  if (!match) return undefined
-
+function buildMatchView(state: DemoState, match: Match): MatchView {
+  const sides = [resolveSlot(state, match.slots[0]), resolveSlot(state, match.slots[1])] as const
+  const result = findResult(state, match.id)
+  const started = sides.every((side) => side.kind === 'player') && Date.parse(match.startsAt) <= Date.parse(DEMO_NOW)
   return {
     match,
-    sides: [resolveSlot(state, match.slots[0]), resolveSlot(state, match.slots[1])] as const,
-    result: findResult(state, match.id),
+    sides,
+    result,
+    status: result ? 'completed' : started ? 'in-progress' : 'scheduled',
+  }
+}
+
+export function getMatchView(state: DemoState, matchId: string): MatchView | undefined {
+  const match = matches.find(({ id }) => id === matchId)
+  return match && buildMatchView(state, match)
+}
+
+export function getTournamentMatches(state: DemoState, tournamentId: string): MatchView[] {
+  return matches
+    .filter((match) => match.tournamentId === tournamentId)
+    .sort((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
+    .map((match) => buildMatchView(state, match))
+}
+
+export function getPlayerMatch(state: DemoState, tournamentId: string, playerId: string): MatchView | undefined {
+  const playerMatches = getTournamentMatches(state, tournamentId)
+    .filter((view) => view.sides.some((side) => side.kind === 'player' && side.player.id === playerId))
+  return playerMatches.find((view) => !view.result) ?? playerMatches.at(-1)
+}
+
+function reviewMatchResult(state: DemoState, input: RecordResultInput): Result<ResultPreview, MatchResultError> {
+  if (state.role !== 'admin') return { ok: false, error: 'NOT_ADMIN' }
+
+  const view = getMatchView(state, input.matchId)
+  if (!view || view.match.tournamentId !== input.tournamentId) return { ok: false, error: 'MATCH_NOT_FOUND' }
+  if (view.result) return { ok: false, error: 'ALREADY_RECORDED' }
+
+  const [first, second] = view.sides
+  const event = tournaments.find(({ id }) => id === input.tournamentId)
+  if (event?.status !== 'in-progress' || first.kind !== 'player' || second.kind !== 'player') {
+    return { ok: false, error: 'MATCH_NOT_READY' }
+  }
+
+  const [firstScore, secondScore] = input.scores
+  if (!input.scores.every((score) => Number.isSafeInteger(score) && score >= 0) || firstScore === secondScore) {
+    return { ok: false, error: 'INVALID_SCORE' }
+  }
+
+  const winner = firstScore > secondScore ? first.player : second.player
+  const feedsFromMatch = (slot: MatchSlot) => slot.kind === 'winner' && slot.winnerOfMatchId === view.match.id
+  const next = matches.find((match) =>
+    match.tournamentId === view.match.tournamentId && match.slots.some(feedsFromMatch))
+  return {
+    ok: true,
+    value: {
+      match: view.match,
+      winner,
+      scores: input.scores,
+      next: next && {
+        match: next,
+        opponent: resolveSlot(state, feedsFromMatch(next.slots[0]) ? next.slots[1] : next.slots[0]),
+      },
+    },
   }
 }
 

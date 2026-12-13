@@ -1,19 +1,13 @@
-import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { MatchCard } from '@/components/MatchCard'
 import { SessionTiming } from '@/components/SessionTiming'
 import { Button } from '@/components/ui/button'
 import { DEMO_NOW, matches, sessions, tournaments } from '@/demo/fixtures'
 import { getMatchView } from '@/demo/service'
 import { useDemo } from '@/demo/use-demo'
-import { dateKey, formatDate, formatTime, isCalendarDate } from '@/lib/tournament-display'
-import { cn } from '@/lib/utils'
-
-const roundLabels = {
-  quarterfinal: 'รอบก่อนรองชนะเลิศ',
-  semifinal: 'รอบรองชนะเลิศ',
-  final: 'รอบชิงชนะเลิศ',
-}
+import { dateKey, formatDate, isCalendarDate } from '@/lib/tournament-display'
 
 function shiftDate(date: string, amount: number) {
   const time = new Date(date)
@@ -124,27 +118,11 @@ export function SchedulePage() {
               const view = getMatchView(state, match.id)
               if (!view) return null
 
-              const competitors = view.sides.map((side) => side.kind === 'player'
-                ? side.player.name : `รอผู้ชนะ ${side.sourceLabel}`)
               const event = tournaments.find((item) => item.id === match.tournamentId)
-              const inProgress = view.sides.every((side) => side.kind === 'player') &&
-                Date.parse(match.startsAt) <= Date.parse(DEMO_NOW)
-              const status = view.result ? 'จบแล้ว' : inProgress ? 'กำลังแข่ง' : 'รอแข่ง'
               return (
-                <article key={match.id} ref={selectedMatch === match.id ? selectedMatchRef : undefined}
-                  tabIndex={selectedMatch === match.id ? -1 : undefined}
-                  className={cn('space-y-1 rounded-xl border bg-card p-4',
-                  selectedMatch === match.id && 'border-primary bg-primary-soft')}>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-secondary-text">
-                    <span>{event?.title} · {roundLabels[match.round]} · {match.label}</span>
-                    <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold">{status}</span>
-                  </div>
-                  <h4 className="font-bold">{competitors.join(' พบ ')}</h4>
-                  <p className="inline-flex items-center gap-2 text-sm text-secondary-text">
-                    <MapPin size={15} aria-hidden="true" /> สนาม {match.station} · {formatTime(match.startsAt)}
-                    {view.result && <span className="font-semibold text-foreground">ผล {view.result.scores.join('–')}</span>}
-                  </p>
-                </article>
+                <MatchCard key={match.id} view={view} eventTitle={event?.title} headingLevel={4}
+                  highlighted={selectedMatch === match.id}
+                  ref={selectedMatch === match.id ? selectedMatchRef : undefined} />
               )
             })}
           </section>

@@ -78,6 +78,20 @@ export interface MatchResult {
   recordedAt: string
 }
 
+export interface RecordResultInput {
+  tournamentId: string
+  matchId: string
+  scores: MatchResult['scores']
+}
+
+export type MatchResultError =
+  | 'NOT_ADMIN'
+  | 'MATCH_NOT_FOUND'
+  | 'MATCH_NOT_READY'
+  | 'INVALID_SCORE'
+  | 'ALREADY_RECORDED'
+  | 'STORAGE_UNAVAILABLE'
+
 export interface Player {
   id: string
   name: string

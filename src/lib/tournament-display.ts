@@ -1,6 +1,6 @@
 import { DEMO_TIME_ZONE } from '@/demo/fixtures'
-import type { TournamentView } from '@/demo/service'
-import type { GameId, Tournament } from '@/demo/types'
+import type { MatchView, TournamentView } from '@/demo/service'
+import type { GameId, Match, Tournament } from '@/demo/types'
 
 export const gameLabels: Record<GameId, string> = {
   'beyblade-x': 'Beyblade X',
@@ -13,6 +13,23 @@ export const statusLabels: Record<TournamentView['listingStatus'], string> = {
   'registration-closed': 'ปิดรับสมัคร',
   'in-progress': 'กำลังแข่งขัน',
   completed: 'จบแล้ว',
+}
+
+export const roundLabels: Record<Match['round'], string> = {
+  quarterfinal: 'รอบก่อนรองชนะเลิศ',
+  semifinal: 'รอบรองชนะเลิศ',
+  final: 'รอบชิงชนะเลิศ',
+}
+
+export function matchSideLabel(side: MatchView['sides'][number]) {
+  return side.kind === 'player' ? side.player.name : `รอผู้ชนะ ${side.sourceLabel}`
+}
+
+export function matchViewLink(tournamentId: string, page: 'matches' | 'bracket', matchId?: string) {
+  return {
+    pathname: `/tournaments/${tournamentId}/${page}`,
+    search: matchId ? new URLSearchParams({ match: matchId }).toString() : '',
+  }
 }
 
 const dateFormat = new Intl.DateTimeFormat('th-TH-u-ca-gregory', {

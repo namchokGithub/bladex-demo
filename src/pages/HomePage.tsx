@@ -7,7 +7,7 @@ import { DEMO_NOW, DEMO_PLAYER_ID, DEMO_SEASON, tournaments } from '@/demo/fixtu
 import { getRankedPlayers, rankingSearch } from '@/demo/rankings'
 import { getNextMatch, getTournamentView } from '@/demo/service'
 import { useDemo } from '@/demo/use-demo'
-import { dateKey, formatDate, formatTime, gameLabels, tournamentScheduleLink } from '@/lib/tournament-display'
+import { dateKey, formatDate, formatTime, gameLabels, matchSideLabel, matchViewLink } from '@/lib/tournament-display'
 
 export function HomePage() {
   const state = useDemo()
@@ -33,11 +33,11 @@ export function HomePage() {
           <div className="min-w-0 flex-1">
             <h2 id="next-match" className="font-bold text-primary-active">คู่ถัดไปของฉัน</h2>
             <p className="text-sm text-secondary-text">
-              {nextMatch.sides.map((side) => side.kind === 'player' ? side.player.name : `รอผู้ชนะ ${side.sourceLabel}`).join(' พบ ')}
+              {nextMatch.sides.map(matchSideLabel).join(' พบ ')}
               {' · '}<span className="whitespace-nowrap">{formatTime(nextMatch.match.startsAt)}</span>{' · '}สนาม {nextMatch.match.station}
             </p>
           </div>
-          <Link to={tournamentScheduleLink(nextEvent, nextMatch.match.startsAt, nextMatch.match.id)}
+          <Link to={matchViewLink(nextEvent.id, 'matches', nextMatch.match.id)}
             className={buttonVariants('secondary', 'shrink-0')}>
             ดูคู่แข่งขัน
           </Link>

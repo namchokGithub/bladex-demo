@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useOutletContext, useSearchParams } from 'react-router'
+import { useOutletContext, useSearchParams } from 'react-router'
+import { MatchResultForm } from '@/components/admin/MatchResultForm'
 import { RegistrationTable } from '@/components/admin/RegistrationTable'
 import { TournamentStatusBadge } from '@/components/TournamentCard'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { sessions, tournaments } from '@/demo/fixtures'
 import { getAdminRegistrationRows, getPendingMatchCount, getSessionAvailability, getTournamentView, updateAnnouncement } from '@/demo/service'
 import type { TournamentView } from '@/demo/service'
 import { useDemo } from '@/demo/use-demo'
 import type { AdminSection } from '@/layouts/AdminLayout'
-import { formatDate, tournamentScheduleLink } from '@/lib/tournament-display'
+import { formatDate } from '@/lib/tournament-display'
 
 function AnnouncementForm({ event }: { event: TournamentView }) {
   const [draft, setDraft] = useState(event.announcement)
@@ -119,12 +120,7 @@ export function AdminPage() {
         <RegistrationTable registrations={getAdminRegistrationRows(state, event.id)} sessions={eventSessions} />
       )}
       {event && section === 'results' && (
-        <section className="space-y-3 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
-          <h2 className="text-xl font-bold">ผลการแข่งขัน</h2>
-          <Link to={tournamentScheduleLink(event)} className={buttonVariants('secondary')}>
-            ดูตารางและผลการแข่งขัน
-          </Link>
-        </section>
+        <MatchResultForm key={event.id} tournament={event} />
       )}
     </div>
   )

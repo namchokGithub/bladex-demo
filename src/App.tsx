@@ -4,7 +4,9 @@ import { useDemo } from '@/demo/use-demo'
 import { AdminLayout } from '@/layouts/AdminLayout'
 import { CustomerLayout } from '@/layouts/CustomerLayout'
 import { AdminPage } from '@/pages/AdminPage'
+import { BracketPage } from '@/pages/BracketPage'
 import { HomePage } from '@/pages/HomePage'
+import { MatchesPage } from '@/pages/MatchesPage'
 import { PlayerProfilePage } from '@/pages/PlayerProfilePage'
 import { RegistrationPage } from '@/pages/RegistrationPage'
 import { RankingsPage } from '@/pages/RankingsPage'
@@ -46,6 +48,8 @@ export function App() {
           <Route path="tournaments" element={<TournamentsPage />} />
           <Route path="tournaments/:tournamentId" element={<TournamentDetailsPage />} />
           <Route path="tournaments/:tournamentId/register" element={<RegistrationPage />} />
+          <Route path="tournaments/:tournamentId/matches" element={<MatchesPage />} />
+          <Route path="tournaments/:tournamentId/bracket" element={<BracketPage />} />
           <Route path="schedule" element={<SchedulePage />} />
           <Route path="rankings" element={<RankingsPage />} />
           <Route path="players/:playerId" element={<PlayerProfilePage />} />

@@ -4,7 +4,7 @@ import arenaCover from '@/assets/arena-cover.webp'
 import type { TournamentView } from '@/demo/service'
 import type { GameId } from '@/demo/types'
 import { cn } from '@/lib/utils'
-import { formatDate, formatFee, gameLabels, statusLabels, tournamentScheduleLink } from '@/lib/tournament-display'
+import { formatDate, formatFee, gameLabels, matchViewLink, statusLabels } from '@/lib/tournament-display'
 import { buttonVariants } from './ui/button'
 
 const statusStyles: Record<TournamentView['listingStatus'], string> = {
@@ -58,9 +58,9 @@ export function TournamentCard({ event }: { event: TournamentView }) {
   const action = event.listingStatus === 'registration-open'
     ? { to: `${detailsPath}?tab=schedule`, label: 'เลือกรอบ' }
     : event.listingStatus === 'in-progress'
-      ? { to: tournamentScheduleLink(event), label: 'ดูตารางแข่ง' }
+      ? { to: matchViewLink(event.id, 'bracket'), label: 'ดูสายแข่ง' }
       : event.listingStatus === 'completed'
-        ? { to: tournamentScheduleLink(event), label: 'ดูผล' }
+        ? { to: matchViewLink(event.id, 'matches'), label: 'ดูผล' }
         : { to: detailsPath, label: 'ดูรายละเอียด' }
 
   return (

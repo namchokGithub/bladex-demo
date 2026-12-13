@@ -4,10 +4,10 @@ import { RegistrationActions } from '@/components/RegistrationDetails'
 import { SessionTiming } from '@/components/SessionTiming'
 import { TournamentCover, TournamentStatusBadge } from '@/components/TournamentCard'
 import { buttonVariants } from '@/components/ui/button'
-import { DEMO_PLAYER_ID, sessions, tournaments } from '@/demo/fixtures'
+import { DEMO_PLAYER_ID, matches, sessions, tournaments } from '@/demo/fixtures'
 import { getOwnRegistrations, getSessionAvailability, getTournamentEntrants, getTournamentView } from '@/demo/service'
 import { useDemo } from '@/demo/use-demo'
-import { formatDate, formatFee, formatTime, gameLabels, tournamentScheduleLink } from '@/lib/tournament-display'
+import { formatDate, formatFee, formatTime, gameLabels, matchViewLink, tournamentScheduleLink } from '@/lib/tournament-display'
 import { cn } from '@/lib/utils'
 
 const sections = [
@@ -38,6 +38,7 @@ export function TournamentDetailsPage() {
   const entrants = getTournamentEntrants(state, event.id)
   const ownRegistration = getOwnRegistrations(state, DEMO_PLAYER_ID).find((entry) => entry.tournamentId === event.id)
   const canRegister = state.role === 'customer' && event.listingStatus === 'registration-open' && !ownRegistration
+  const hasMatches = matches.some((match) => match.tournamentId === event.id)
 
   return (
     <div className="space-y-5">
@@ -72,6 +73,18 @@ export function TournamentDetailsPage() {
             {section.label}
           </Link>
         ))}
+        {hasMatches && (
+          <>
+            <Link to={matchViewLink(event.id, 'matches')}
+              className="inline-flex min-h-11 items-center rounded-t-lg px-3 text-sm font-semibold text-secondary-text hover:bg-secondary">
+              คู่แข่งขันและผล
+            </Link>
+            <Link to={matchViewLink(event.id, 'bracket')}
+              className="inline-flex min-h-11 items-center rounded-t-lg px-3 text-sm font-semibold text-secondary-text hover:bg-secondary">
+              สายแข่ง
+            </Link>
+          </>
+        )}
       </nav>
 
       {activeSection === 'overview' && (
@@ -122,9 +135,9 @@ export function TournamentDetailsPage() {
               </article>
             )
           })}
-          <Link to={tournamentScheduleLink(event)} className={buttonVariants('secondary')}>
-            {event.listingStatus === 'completed' ? 'ดูผลการแข่งขัน' : 'เปิดตารางแข่ง'}
-          </Link>
+          {event.listingStatus === 'completed' && hasMatches
+            ? <Link to={matchViewLink(event.id, 'matches')} className={buttonVariants('secondary')}>ดูผลการแข่งขัน</Link>
+            : <Link to={tournamentScheduleLink(event)} className={buttonVariants('secondary')}>เปิดตารางแข่ง</Link>}
         </section>
       )}
 
