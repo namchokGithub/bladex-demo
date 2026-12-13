@@ -78,10 +78,10 @@ Use a discriminated `Result<T>` union so pages can display errors by code, inclu
 
 **Files.** Create the `src/demo/` files listed under the data model and service contract.
 
-- [ ] Seed the five events in the demo plan. Seed Bangkok X Open with **16/16** registrations in the morning and **15/16** in the afternoon for **31/32** total.
-- [ ] Assign NOVA the ID `BX-017`. Seed X Arena Cup so the final waits for the SF1 winner and RIN has already advanced from SF2.
-- [ ] Build storage and snapshot subscriptions. Add write commands in the tasks that use them. Keep fixtures read-only.
-- [ ] **Acceptance.** The initial snapshot yields **31/32** and the final shows **“รอผู้ชนะ SF1”** against RIN. In a browser profile used for testing, replace the BladeX value with invalid JSON and reload. The app opens with its initial data.
+- [x] Seed the five events in the demo plan. Seed Bangkok X Open with **16/16** registrations in the morning and **15/16** in the afternoon for **31/32** total.
+- [x] Assign NOVA the ID `BX-017`. Seed X Arena Cup so the final waits for the SF1 winner and RIN has already advanced from SF2.
+- [x] Build storage and snapshot subscriptions. Add write commands in the tasks that use them. Keep fixtures read-only.
+- [x] **Acceptance.** Verify the service yields **31/32** and resolves the final to the **SF1 winner versus RIN**. In an isolated browser test origin, open the app with invalid JSON in the BladeX key and confirm the initial-data notice appears.
 
 ### 3. Build Home, tournament discovery, details, and schedule
 

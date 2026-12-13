@@ -1,5 +1,6 @@
 import { Link, Route, Routes, useOutletContext } from 'react-router'
 import { buttonVariants } from '@/components/ui/button'
+import { useDemo } from '@/demo/use-demo'
 import { AdminLayout } from '@/layouts/AdminLayout'
 import { CustomerLayout } from '@/layouts/CustomerLayout'
 import { HomePage } from '@/pages/HomePage'
@@ -29,20 +30,36 @@ function AdminPage() {
   return <PendingPage title={title} />
 }
 
+function DemoStorageNotice() {
+  const { storageStatus } = useDemo()
+  if (storageStatus === 'ready') return null
+
+  return (
+    <p role="status" className="border-b bg-primary-soft px-4 py-2 text-center text-sm text-primary-active">
+      {storageStatus === 'recovered'
+        ? 'อ่านข้อมูลที่บันทึกไว้ไม่ได้ ขณะนี้แสดงข้อมูลตั้งต้น'
+        : 'พื้นที่จัดเก็บในเบราว์เซอร์ไม่พร้อมใช้งาน ขณะนี้แสดงข้อมูลตั้งต้น'}
+    </p>
+  )
+}
+
 export function App() {
   return (
-    <Routes>
-      <Route element={<CustomerLayout />}>
-        <Route index element={<HomePage />} />
-        <Route path="tournaments" element={<PendingPage title="การแข่งขัน" />} />
-        <Route path="schedule" element={<PendingPage title="ตารางแข่ง" />} />
-        <Route path="rankings" element={<PendingPage title="อันดับผู้เล่น" />} />
-        <Route path="players/:playerId" element={<PendingPage title="โปรไฟล์ผู้เล่น" />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-      <Route path="admin" element={<AdminLayout />}>
-        <Route index element={<AdminPage />} />
-      </Route>
-    </Routes>
+    <>
+      <DemoStorageNotice />
+      <Routes>
+        <Route element={<CustomerLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="tournaments" element={<PendingPage title="การแข่งขัน" />} />
+          <Route path="schedule" element={<PendingPage title="ตารางแข่ง" />} />
+          <Route path="rankings" element={<PendingPage title="อันดับผู้เล่น" />} />
+          <Route path="players/:playerId" element={<PendingPage title="โปรไฟล์ผู้เล่น" />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={<AdminPage />} />
+        </Route>
+      </Routes>
+    </>
   )
 }
