@@ -2,7 +2,7 @@ import { DEMO_NOW, DEMO_PLAYER_ID, matches, players, seededRegistrations, seeded
 import { getBrowserStorage, readDemoData, writeDemoData } from './storage'
 import type { DemoStorage } from './storage'
 import type {
-  DemoData, DemoState, MatchSlot, Player, RegisterInput, Registration, RegistrationError, Result,
+  DemoData, DemoRole, DemoState, MatchSlot, Player, RegisterInput, Registration, RegistrationError, Result,
   Session, SessionAvailability, Tournament,
 } from './types'
 
@@ -12,6 +12,8 @@ const initialData: DemoData = {
   announcements: {},
   results: [],
 }
+
+type AnnouncementError = 'NOT_ADMIN' | 'TOURNAMENT_NOT_FOUND' | 'STORAGE_UNAVAILABLE'
 
 function readSnapshot(storage: DemoStorage | undefined): DemoState {
   const stored = readDemoData(storage)
@@ -46,6 +48,28 @@ export function createDemoService(storage: DemoStorage | undefined) {
       }
     },
     persistDemoData,
+    setRole(role: DemoRole): Result<DemoRole, 'STORAGE_UNAVAILABLE'> {
+      const latest = readSnapshot(storage)
+      if (latest.storageStatus === 'unavailable') return { ok: false, error: 'STORAGE_UNAVAILABLE' }
+
+      return persistDemoData({ ...latest, role })
+        ? { ok: true, value: role }
+        : { ok: false, error: 'STORAGE_UNAVAILABLE' }
+    },
+    updateAnnouncement(tournamentId: string, text: string): Result<string, AnnouncementError> {
+      const latest = readSnapshot(storage)
+      if (latest.storageStatus === 'unavailable') return { ok: false, error: 'STORAGE_UNAVAILABLE' }
+      if (latest.role !== 'admin') return { ok: false, error: 'NOT_ADMIN' }
+      if (!tournaments.some(({ id }) => id === tournamentId)) {
+        return { ok: false, error: 'TOURNAMENT_NOT_FOUND' }
+      }
+
+      const announcement = text.trim()
+      const announcements = { ...latest.announcements, [tournamentId]: announcement }
+      return persistDemoData({ ...latest, announcements })
+        ? { ok: true, value: announcement }
+        : { ok: false, error: 'STORAGE_UNAVAILABLE' }
+    },
     register(input: RegisterInput): Result<Registration, RegistrationError> {
       const latest = readSnapshot(storage)
       if (latest.storageStatus === 'unavailable') return { ok: false, error: 'STORAGE_UNAVAILABLE' }
@@ -83,7 +107,8 @@ export function createDemoService(storage: DemoStorage | undefined) {
   }
 }
 
-export const { getSnapshot, subscribe, persistDemoData, register } = createDemoService(getBrowserStorage())
+export const { getSnapshot, subscribe, persistDemoData, register, setRole, updateAnnouncement } =
+  createDemoService(getBrowserStorage())
 
 function allRegistrations(state: DemoState) {
   return [...seededRegistrations, ...state.registrations]
@@ -95,6 +120,27 @@ export function getOwnRegistrations(state: DemoState, playerId: string) {
   return allRegistrations(state)
     .filter((registration) => registration.playerId === playerId)
     .sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt))
+}
+
+export interface AdminRegistrationRow {
+  id: string
+  playerName: string
+  sessionId: string
+  sessionLabel: string
+}
+
+export function getAdminRegistrationRows(state: DemoState, tournamentId: string): AdminRegistrationRow[] {
+  if (state.role !== 'admin') return []
+
+  return allRegistrations(state)
+    .filter((registration) => registration.tournamentId === tournamentId)
+    .sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt))
+    .map(({ id, playerId, sessionId }) => ({
+      id,
+      playerName: players.find((player) => player.id === playerId)?.name ?? playerId,
+      sessionId,
+      sessionLabel: sessions.find((session) => session.id === sessionId && session.tournamentId === tournamentId)?.label ?? sessionId,
+    }))
 }
 
 function getAvailability(state: DemoState, session: Session): SessionAvailability {
@@ -191,6 +237,10 @@ type ResolvedMatchSlot =
 function findResult(state: DemoState, matchId: string) {
   return seededResults.find((result) => result.matchId === matchId) ??
     state.results.find((result) => result.matchId === matchId)
+}
+
+export function getPendingMatchCount(state: DemoState, tournamentId: string) {
+  return matches.filter((match) => match.tournamentId === tournamentId && !findResult(state, match.id)).length
 }
 
 function resolveSlot(state: DemoState, slot: MatchSlot): ResolvedMatchSlot {

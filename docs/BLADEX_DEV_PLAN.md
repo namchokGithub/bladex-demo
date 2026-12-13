@@ -105,10 +105,10 @@ Use a discriminated `Result<T>` union so pages can display errors by code, inclu
 
 **Files.** Create `src/pages/AdminPage.tsx` and `src/components/admin/RegistrationTable.tsx`. Connect `setRole` and `updateAnnouncement` in the service.
 
-- [ ] Let organizers choose an event before showing session counts, the number of matches awaiting results, and the event details, registrations, and results tabs.
-- [ ] Search by player name or confirmation number. Filter by session and paginate after 10 rows. Return to page one when the filters change.
-- [ ] Save announcement edits and show a success status. Use the same text on the event detail page and on Home when that event is featured.
-- [ ] **Acceptance.** Open `/admin` in Customer mode and find the role switcher. Switch to Admin, search for **BX-0032**, and find it in the afternoon session. Update the Bangkok X Open announcement, return to Customer mode, and confirm the new text appears.
+- [x] Let organizers choose an event before showing session counts, the number of matches awaiting results, and the event details, registrations, and results sections.
+- [x] Search by player name or confirmation number. Filter by session and paginate after 10 rows. Return to page one when the filters change.
+- [x] Save announcement edits and show a success status. Use the same text on the event detail page and on Home when that event is featured.
+- [x] **Acceptance.** Open `/admin` in Customer mode and find the role switcher. Switch to Admin, search by NOVA and **BX-0032**, and find the afternoon registration. Verify pagination resets when selecting a session. Update the Bangkok X Open announcement, return to Customer mode, and verify the new text on Home and event details after reload.
 
 ### 6. Build result entry, match listings, and brackets
 

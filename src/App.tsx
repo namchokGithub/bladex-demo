@@ -1,8 +1,9 @@
-import { Link, Route, Routes, useOutletContext } from 'react-router'
+import { Link, Route, Routes } from 'react-router'
 import { buttonVariants } from '@/components/ui/button'
 import { useDemo } from '@/demo/use-demo'
 import { AdminLayout } from '@/layouts/AdminLayout'
 import { CustomerLayout } from '@/layouts/CustomerLayout'
+import { AdminPage } from '@/pages/AdminPage'
 import { HomePage } from '@/pages/HomePage'
 import { PlayerProfilePage } from '@/pages/PlayerProfilePage'
 import { RegistrationPage } from '@/pages/RegistrationPage'
@@ -20,20 +21,6 @@ function NotFoundPage() {
       </Link>
     </section>
   )
-}
-
-function PendingPage({ title }: { title: string }) {
-  return (
-    <section className="rounded-xl border bg-card p-6 sm:p-8">
-      <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
-      <p className="mt-2 text-secondary-text">หน้านี้กำลังอยู่ระหว่างการพัฒนา</p>
-    </section>
-  )
-}
-
-function AdminPage() {
-  const title = useOutletContext<string>()
-  return <PendingPage title={title} />
 }
 
 function DemoStorageNotice() {
