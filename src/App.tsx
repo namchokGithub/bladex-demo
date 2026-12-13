@@ -6,6 +6,7 @@ import { CustomerLayout } from '@/layouts/CustomerLayout'
 import { HomePage } from '@/pages/HomePage'
 import { PlayerProfilePage } from '@/pages/PlayerProfilePage'
 import { RegistrationPage } from '@/pages/RegistrationPage'
+import { RankingsPage } from '@/pages/RankingsPage'
 import { SchedulePage } from '@/pages/SchedulePage'
 import { TournamentDetailsPage } from '@/pages/TournamentDetailsPage'
 import { TournamentsPage } from '@/pages/TournamentsPage'
@@ -59,7 +60,7 @@ export function App() {
           <Route path="tournaments/:tournamentId" element={<TournamentDetailsPage />} />
           <Route path="tournaments/:tournamentId/register" element={<RegistrationPage />} />
           <Route path="schedule" element={<SchedulePage />} />
-          <Route path="rankings" element={<PendingPage title="อันดับผู้เล่น" />} />
+          <Route path="rankings" element={<RankingsPage />} />
           <Route path="players/:playerId" element={<PlayerProfilePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

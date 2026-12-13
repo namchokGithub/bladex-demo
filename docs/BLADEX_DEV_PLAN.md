@@ -123,9 +123,10 @@ Use a discriminated `Result<T>` union so pages can display errors by code, inclu
 
 **Files.** Create `src/pages/RankingsPage.tsx` and `src/components/RankingPodium.tsx`. Complete the statistics in `src/pages/PlayerProfilePage.tsx` and add Top 3 to `src/pages/HomePage.tsx`.
 
-- [ ] Rank players by points within one game and season. Use the same data for the podium and table. Add name search and **“อันดับของฉัน”**. Searching the table keeps the season podium visible.
-- [ ] Carry game and season to the profile through the URL. Show rank tier, points, win–loss statistics, completed event history, and links to past results. Show the update date and **“นับเฉพาะงานที่จบแล้ว”**.
-- [ ] **Acceptance.** Beyblade X in 2026 lists **RIN 1,320, KAI 1,260, and NOVA 1,240** in that order. NOVA is **Gold with 18 wins, 6 losses, and a 75% win rate**. Switch to Card Games and find MINT, ACE, and PLOY. Open another player's profile and confirm it shows public data only. Recording SF1 leaves season points as seeded.
+- [x] Rank players by points within one game and season. Use the same data for the podium and table. Add name search and **“อันดับของฉัน”**. Searching the table keeps the season podium visible.
+- [x] Carry game and season to the profile through the URL. Show rank tier, points, win–loss statistics, completed event history, and links to past results. Show the update date and **“นับเฉพาะงานที่จบแล้ว”**.
+- [x] **Acceptance.** Beyblade X in 2026 lists **RIN 1,320, KAI 1,260, and NOVA 1,240** in that order. NOVA is **Gold with 18 wins, 6 losses, and a 75% win rate**. Verify Card Games ranks MINT, ACE, and PLOY. Verify public profiles omit receipts and the X Weekly history link opens its result.
+- [ ] **Integration check after Task 6.** Record SF1 through the organizer flow and verify the season points stay as seeded.
 
 ### 8. Add reset and verify the integrated app
 

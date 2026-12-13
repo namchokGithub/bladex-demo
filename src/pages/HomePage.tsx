@@ -1,8 +1,10 @@
 import { ArrowRight, CalendarDays, CalendarClock, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
+import { RankingPodium } from '@/components/RankingPodium'
 import { TournamentCard, TournamentCover, TournamentStatusBadge } from '@/components/TournamentCard'
 import { buttonVariants } from '@/components/ui/button'
-import { DEMO_NOW, DEMO_PLAYER_ID, tournaments } from '@/demo/fixtures'
+import { DEMO_NOW, DEMO_PLAYER_ID, DEMO_SEASON, tournaments } from '@/demo/fixtures'
+import { getRankedPlayers, rankingSearch } from '@/demo/rankings'
 import { getNextMatch, getTournamentView } from '@/demo/service'
 import { useDemo } from '@/demo/use-demo'
 import { dateKey, formatDate, formatTime, gameLabels, tournamentScheduleLink } from '@/lib/tournament-display'
@@ -17,6 +19,8 @@ export function HomePage() {
   const nextMatch = getNextMatch(state, DEMO_PLAYER_ID)
   const nextEvent = tournaments.find((event) => event.id === nextMatch?.match.tournamentId)
   const hasMatchToday = nextMatch && nextEvent && dateKey(nextMatch.match.startsAt) === dateKey(DEMO_NOW)
+  const rankingScope = { gameId: featured.gameId, season: DEMO_SEASON }
+  const rankings = getRankedPlayers(rankingScope)
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -75,6 +79,22 @@ export function HomePage() {
           {upcoming.map((event) => <TournamentCard key={event.id} event={getTournamentView(state, event)} />)}
         </div>
       </section>
+
+      {rankings.length > 0 && (
+        <section aria-labelledby="home-podium" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="home-podium" className="text-xl font-bold sm:text-2xl">3 อันดับแรก</h2>
+              <p className="text-sm text-secondary-text">{gameLabels[rankingScope.gameId]} · ฤดูกาล {rankingScope.season}</p>
+            </div>
+            <Link to={{ pathname: '/rankings', search: rankingSearch(rankingScope).toString() }}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary hover:bg-primary-soft">
+              ดูอันดับทั้งหมด <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <RankingPodium rankings={rankings} scope={rankingScope} />
+        </section>
+      )}
     </div>
   )
 }
