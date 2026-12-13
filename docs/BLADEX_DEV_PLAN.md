@@ -87,10 +87,10 @@ Use a discriminated `Result<T>` union so pages can display errors by code, inclu
 
 **Files.** Create the corresponding route files and `src/components/TournamentCard.tsx`.
 
-- [ ] Show NOVA's next match above the banner when there is a match today. Follow it with the featured event, its announcement, and three upcoming events. Add Top 3 in task 7.
-- [ ] Filter tournaments by game, date, and status through the query string. Order open tournaments by nearest date. Show date, venue, fee, status, and registration count on each card, with a link appropriate to the event status.
-- [ ] Display rules, eligibility, prizes, deadlines, the schedule, and a public entrant list on the tournament detail page. Show check-in and start times separately. Let viewers switch schedule dates.
-- [ ] **Acceptance.** Select Card Games and open Card Masters. Go back and confirm the filter remains active. Select a date with no events and find the clear-filters action. Open Bangkok X Open and confirm the morning session is full and the afternoon has one spot.
+- [x] Show NOVA's next match above the banner when there is a match today. Follow it with the featured event, its announcement, and three upcoming events. Add Top 3 in task 7.
+- [x] Filter tournaments by game, date, and status through the query string. Order open tournaments by nearest date. Show date, venue, fee, status, and registration count on each card, with a link appropriate to the event status.
+- [x] Display rules, eligibility, prizes, deadlines, the schedule, and a public entrant list on the tournament detail page. Show check-in and start times separately. Let viewers switch schedule dates.
+- [x] **Acceptance.** On mobile, open NOVA's match from Home. Select Card Games and open Card Masters. Go back and confirm the filter remains active. Select a date with no events and clear the filters. Verify Bangkok X Open shows a full morning session and one available afternoon seat. On desktop, verify the public entrant list and date navigation.
 
 ### 4. Build registration and confirmation
 

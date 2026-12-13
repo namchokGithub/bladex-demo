@@ -4,6 +4,9 @@ import { useDemo } from '@/demo/use-demo'
 import { AdminLayout } from '@/layouts/AdminLayout'
 import { CustomerLayout } from '@/layouts/CustomerLayout'
 import { HomePage } from '@/pages/HomePage'
+import { SchedulePage } from '@/pages/SchedulePage'
+import { TournamentDetailsPage } from '@/pages/TournamentDetailsPage'
+import { TournamentsPage } from '@/pages/TournamentsPage'
 
 function NotFoundPage() {
   return (
@@ -50,8 +53,9 @@ export function App() {
       <Routes>
         <Route element={<CustomerLayout />}>
           <Route index element={<HomePage />} />
-          <Route path="tournaments" element={<PendingPage title="การแข่งขัน" />} />
-          <Route path="schedule" element={<PendingPage title="ตารางแข่ง" />} />
+          <Route path="tournaments" element={<TournamentsPage />} />
+          <Route path="tournaments/:tournamentId" element={<TournamentDetailsPage />} />
+          <Route path="schedule" element={<SchedulePage />} />
           <Route path="rankings" element={<PendingPage title="อันดับผู้เล่น" />} />
           <Route path="players/:playerId" element={<PendingPage title="โปรไฟล์ผู้เล่น" />} />
           <Route path="*" element={<NotFoundPage />} />

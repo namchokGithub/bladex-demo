@@ -1,7 +1,7 @@
-import { matches, players, seededRegistrations, seededResults, sessions } from './fixtures'
+import { DEMO_NOW, matches, players, seededRegistrations, seededResults, sessions } from './fixtures'
 import { getBrowserStorage, readDemoData, writeDemoData } from './storage'
 import type { DemoStorage } from './storage'
-import type { DemoData, DemoState, MatchSlot, Player, Session, SessionAvailability } from './types'
+import type { DemoData, DemoState, MatchSlot, Player, Session, SessionAvailability, Tournament } from './types'
 
 const initialData: DemoData = {
   role: 'customer',
@@ -61,6 +61,43 @@ export function getTournamentAvailability(state: DemoState, tournamentId: string
     }), { capacity: 0, registered: 0, remaining: 0 })
 }
 
+export type TournamentView = Tournament & {
+  availability: SessionAvailability
+  listingStatus: Tournament['status'] | 'full'
+}
+
+export function getTournamentView(state: DemoState, tournament: Tournament): TournamentView {
+  const availability = getTournamentAvailability(state, tournament.id)
+  let listingStatus: TournamentView['listingStatus'] = tournament.status
+  if (tournament.status === 'registration-open') {
+    const deadline = tournament.registrationClosesAt
+    if (deadline && Date.parse(deadline) <= Date.parse(DEMO_NOW)) {
+      listingStatus = 'registration-closed'
+    } else if (availability.remaining === 0) {
+      listingStatus = 'full'
+    }
+  }
+
+  return {
+    ...tournament,
+    announcement: Object.hasOwn(state.announcements, tournament.id)
+      ? state.announcements[tournament.id]
+      : tournament.announcement,
+    availability,
+    listingStatus,
+  }
+}
+
+export function getTournamentEntrants(state: DemoState, tournamentId: string) {
+  const entrants = new Set([...seededRegistrations, ...state.registrations]
+    .filter((registration) => registration.tournamentId === tournamentId)
+    .map((registration) => registration.playerId))
+
+  return players
+    .filter((player) => entrants.has(player.id))
+    .map(({ id, name }) => ({ id, name }))
+}
+
 type ResolvedMatchSlot =
   | { kind: 'player'; player: Player }
   | { kind: 'pending'; sourceLabel: string }
@@ -96,4 +133,13 @@ export function getMatchView(state: DemoState, matchId: string) {
     sides: [resolveSlot(state, match.slots[0]), resolveSlot(state, match.slots[1])] as const,
     result: findResult(state, match.id),
   }
+}
+
+export function getNextMatch(state: DemoState, playerId: string) {
+  return matches
+    .filter((match) => Date.parse(match.startsAt) >= Date.parse(DEMO_NOW))
+    .sort((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
+    .map((match) => getMatchView(state, match.id))
+    .find((view) => view && !view.result &&
+      view.sides.some((side) => side.kind === 'player' && side.player.id === playerId))
 }

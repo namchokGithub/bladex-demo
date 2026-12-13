@@ -11,30 +11,35 @@ export const tournaments: readonly Tournament[] = [
     startsAt: '2026-12-20T10:00:00+07:00', venue: 'Bangkok Hall A', feeThb: 200,
     registrationClosesAt: '2026-12-19T18:00:00+07:00', announcement: 'รอบบ่ายเริ่มรายงานตัว 13:00 น.',
     organizer: 'BladeX Bangkok', rules: 'นำอุปกรณ์ Beyblade X ของตัวเองมาตรวจที่โต๊ะรายงานตัวก่อนเริ่มแข่ง',
+    eligibility: 'ผู้เล่น Beyblade X ทุกระดับ', prizes: 'ถ้วยรางวัลและเหรียญสำหรับผู้เข้ารอบชิง',
   },
   {
     id: 'card-masters', gameId: 'card-games', title: 'Card Masters', status: 'registration-open',
     startsAt: '2026-12-21T11:00:00+07:00', venue: 'Card Studio', feeThb: 0,
     registrationClosesAt: '2026-12-20T18:00:00+07:00', announcement: '',
     organizer: 'Card Studio', rules: 'เตรียมเด็คและรายชื่อการ์ดสำหรับตรวจเมื่อรายงานตัว',
+    eligibility: 'ผู้เล่นการ์ดเกมทุกระดับ', prizes: 'ของรางวัลจาก Card Studio สำหรับผู้เล่นสามอันดับแรก',
   },
   {
     id: 'x-rookie-day', gameId: 'beyblade-x', title: 'X Rookie Day', status: 'registration-open',
     startsAt: '2026-12-27T10:00:00+07:00', venue: 'Arena B', feeThb: 100,
     registrationClosesAt: '2026-12-26T18:00:00+07:00', announcement: '',
     organizer: 'BladeX Bangkok', rules: 'งานสำหรับผู้เล่นใหม่ กรุณารายงานตัวพร้อมอุปกรณ์ก่อนเริ่มแข่ง',
+    eligibility: 'ผู้เล่น Beyblade X ที่เพิ่งเริ่มแข่งขัน', prizes: 'เหรียญสำหรับผู้เข้ารอบชิง',
   },
   {
     id: 'x-arena-cup', gameId: 'beyblade-x', title: 'X Arena Cup', status: 'in-progress',
     startsAt: '2026-12-13T13:00:00+07:00', venue: 'Arena A', feeThb: 150,
     registrationClosesAt: '2026-12-12T18:00:00+07:00', announcement: 'ติดตามรอบรองชนะเลิศและรอบชิงชนะเลิศได้ที่หน้าสายแข่ง',
     organizer: 'X Arena', rules: 'แข่งขันแบบแพ้คัดออก ผู้ชนะเข้ารอบถัดไป',
+    eligibility: 'ผู้เล่นที่ยืนยันสิทธิ์เข้าแข่งขัน X Arena Cup', prizes: 'ถ้วย X Arena Cup สำหรับผู้ชนะ',
   },
   {
     id: 'x-weekly', gameId: 'beyblade-x', title: 'X Weekly', status: 'completed',
     startsAt: '2026-12-06T13:00:00+07:00', venue: 'Arena A', feeThb: 100,
     registrationClosesAt: '2026-12-05T18:00:00+07:00', announcement: '',
     organizer: 'X Arena', rules: 'แข่งขันแบบแพ้คัดออก',
+    eligibility: 'ผู้เล่น Beyblade X ทุกระดับ', prizes: 'เหรียญสำหรับผู้เข้ารอบชิง',
   },
 ]
 

@@ -14,6 +14,8 @@ export interface Tournament {
   announcement: string
   organizer: string
   rules: string
+  eligibility: string
+  prizes: string
 }
 
 export interface Session {
