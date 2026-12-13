@@ -11,15 +11,15 @@ Shared instructions for AI coding agents working in this repository, regardless 
 
 ## Project Summary
 
-- BladeX Demo is a tournament management demo for Beyblade X and Card Games.
-- Players browse events, check schedules, choose a session, register, and view brackets, rankings, and profiles. Organizers switch to Admin mode to edit announcements, review registrations, and record match results.
-- The repository contains the starter app and demo documentation. Tournament flows are planned in the implementation plan.
+- BladeX is a tournament management app for Beyblade X and Card Games. The goal of this repository is to build a working app that demonstrates the player and organizer workflows.
+- Players browse events, check schedules, choose a session, register, and view brackets, rankings, and profiles. Organizers edit announcements, review registrations, and record match results.
+- The repository contains the starter app and demo documentation. The implementation plan describes how to build and verify the tournament workflows.
 - Use the [requirements](docs/requirements/REQUIREMENTS.md) for product scope, the [demo plan](docs/DEMO_PLAN.md) for screen behavior and fixtures, and the [implementation plan](docs/IMPLEMENTATION_PLAN.md) for delivery order and acceptance checks.
 
 ## Tech Stack
 
 - The starter app uses React, TypeScript, Vite, and pnpm, with React Router, Tailwind CSS, and shadcn/ui configuration.
-- Demo data comes from TypeScript fixtures. Store demo changes in browser `localStorage` and use simulated Customer and Admin modes.
+- For demonstrations, seed the app with TypeScript fixtures, persist changes in browser `localStorage`, and let the presenter switch between simulated Customer and Admin roles.
 - The requirements specify Vitest for testing and Cloudflare Pages with GitHub integration for hosting. Supabase, PostgreSQL, and Supabase Auth are planned for production.
 
 ## Commands
