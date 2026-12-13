@@ -37,6 +37,26 @@ export interface Registration {
   contactEmail: string
 }
 
+export interface RegisterInput {
+  tournamentId: string
+  sessionId: string
+  contactEmail: string
+}
+
+export type RegistrationError =
+  | 'NOT_CUSTOMER'
+  | 'TOURNAMENT_NOT_FOUND'
+  | 'REGISTRATION_CLOSED'
+  | 'ALREADY_REGISTERED'
+  | 'SESSION_NOT_FOUND'
+  | 'SESSION_FULL'
+  | 'INVALID_EMAIL'
+  | 'STORAGE_UNAVAILABLE'
+
+export type Result<Value, ErrorCode extends string> =
+  | { ok: true; value: Value }
+  | { ok: false; error: ErrorCode }
+
 export type MatchSlot =
   | { kind: 'player'; playerId: string }
   | { kind: 'winner'; winnerOfMatchId: string }

@@ -1,10 +1,11 @@
 import { ArrowLeft, CalendarDays, MapPin } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router'
+import { RegistrationActions } from '@/components/RegistrationDetails'
 import { SessionTiming } from '@/components/SessionTiming'
 import { TournamentCover, TournamentStatusBadge } from '@/components/TournamentCard'
 import { buttonVariants } from '@/components/ui/button'
-import { sessions, tournaments } from '@/demo/fixtures'
-import { getSessionAvailability, getTournamentEntrants, getTournamentView } from '@/demo/service'
+import { DEMO_PLAYER_ID, sessions, tournaments } from '@/demo/fixtures'
+import { getOwnRegistrations, getSessionAvailability, getTournamentEntrants, getTournamentView } from '@/demo/service'
 import { useDemo } from '@/demo/use-demo'
 import { formatDate, formatFee, formatTime, gameLabels, tournamentScheduleLink } from '@/lib/tournament-display'
 import { cn } from '@/lib/utils'
@@ -35,6 +36,8 @@ export function TournamentDetailsPage() {
   const activeSection = sections.find((section) => section.id === params.get('tab'))?.id ?? 'overview'
   const eventSessions = sessions.filter((session) => session.tournamentId === event.id)
   const entrants = getTournamentEntrants(state, event.id)
+  const ownRegistration = getOwnRegistrations(state, DEMO_PLAYER_ID).find((entry) => entry.tournamentId === event.id)
+  const canRegister = state.role === 'customer' && event.listingStatus === 'registration-open' && !ownRegistration
 
   return (
     <div className="space-y-5">
@@ -111,6 +114,11 @@ export function TournamentDetailsPage() {
                   </div>
                 </div>
                 <SessionTiming session={session} />
+                {canRegister && availability.remaining > 0 && (
+                  <Link to={`${detailsPath}/register?session=${session.id}`} className={buttonVariants('secondary')}>
+                    สมัคร{session.label}
+                  </Link>
+                )}
               </article>
             )
           })}
@@ -129,6 +137,16 @@ export function TournamentDetailsPage() {
             </ul>
           ) : <p className="mt-2 text-secondary-text">ยังไม่มีผู้เข้าแข่งขัน</p>}
         </section>
+      )}
+
+      {(ownRegistration || canRegister) && (
+        <RegistrationActions>
+          <Link to={ownRegistration
+            ? `/players/${ownRegistration.playerId}?registration=${encodeURIComponent(ownRegistration.id)}`
+            : `${detailsPath}/register`} className={buttonVariants()}>
+            {ownRegistration ? 'ดูใบยืนยันของฉัน' : 'สมัครแข่งขัน'}
+          </Link>
+        </RegistrationActions>
       )}
     </div>
   )

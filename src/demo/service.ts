@@ -1,7 +1,10 @@
-import { DEMO_NOW, matches, players, seededRegistrations, seededResults, sessions } from './fixtures'
+import { DEMO_NOW, DEMO_PLAYER_ID, matches, players, seededRegistrations, seededResults, sessions, tournaments } from './fixtures'
 import { getBrowserStorage, readDemoData, writeDemoData } from './storage'
 import type { DemoStorage } from './storage'
-import type { DemoData, DemoState, MatchSlot, Player, Session, SessionAvailability, Tournament } from './types'
+import type {
+  DemoData, DemoState, MatchSlot, Player, RegisterInput, Registration, RegistrationError, Result,
+  Session, SessionAvailability, Tournament,
+} from './types'
 
 const initialData: DemoData = {
   role: 'customer',
@@ -10,12 +13,28 @@ const initialData: DemoData = {
   results: [],
 }
 
-export function createDemoService(storage: DemoStorage | undefined) {
+function readSnapshot(storage: DemoStorage | undefined): DemoState {
   const stored = readDemoData(storage)
-  const listeners = new Set<() => void>()
-  let snapshot: DemoState = {
+  return {
     ...(stored.status === 'loaded' ? stored.data : initialData),
     storageStatus: stored.status === 'loaded' || stored.status === 'empty' ? 'ready' : stored.status,
+  }
+}
+
+export function createDemoService(storage: DemoStorage | undefined) {
+  const listeners = new Set<() => void>()
+  let snapshot = readSnapshot(storage)
+
+  function publish(next: DemoState) {
+    snapshot = next
+    listeners.forEach((listener) => listener())
+  }
+
+  function persistDemoData(data: DemoData): boolean {
+    if (!writeDemoData(storage, data)) return false
+
+    publish({ ...data, storageStatus: 'ready' })
+    return true
   }
 
   return {
@@ -26,20 +45,60 @@ export function createDemoService(storage: DemoStorage | undefined) {
         listeners.delete(listener)
       }
     },
-    persistDemoData(data: DemoData): boolean {
-      if (!writeDemoData(storage, data)) return false
+    persistDemoData,
+    register(input: RegisterInput): Result<Registration, RegistrationError> {
+      const latest = readSnapshot(storage)
+      if (latest.storageStatus === 'unavailable') return { ok: false, error: 'STORAGE_UNAVAILABLE' }
 
-      snapshot = { ...data, storageStatus: 'ready' }
-      listeners.forEach((listener) => listener())
-      return true
+      const review = reviewRegistration(latest, input)
+      if (!review.ok) {
+        if (JSON.stringify(latest) !== JSON.stringify(snapshot)) publish(latest)
+        return review
+      }
+
+      const { tournament, session, contactEmail } = review.value
+      const eventRegistrations = allRegistrations(latest).filter((entry) => entry.tournamentId === tournament.id)
+      const prefix = eventRegistrations[0]?.id.replace(/-\d+$/, '') ?? tournament.id.toUpperCase()
+      const usedIds = new Set(eventRegistrations.map(({ id }) => id))
+      let sequence = eventRegistrations.length + 1
+      let id = `${prefix}-${String(sequence).padStart(4, '0')}`
+      while (usedIds.has(id)) {
+        sequence += 1
+        id = `${prefix}-${String(sequence).padStart(4, '0')}`
+      }
+
+      const registration: Registration = {
+        id,
+        tournamentId: tournament.id,
+        sessionId: session.id,
+        playerId: DEMO_PLAYER_ID,
+        createdAt: DEMO_NOW,
+        contactEmail,
+      }
+
+      return persistDemoData({ ...latest, registrations: [...latest.registrations, registration] })
+        ? { ok: true, value: registration }
+        : { ok: false, error: 'STORAGE_UNAVAILABLE' }
     },
   }
 }
 
-export const { getSnapshot, subscribe, persistDemoData } = createDemoService(getBrowserStorage())
+export const { getSnapshot, subscribe, persistDemoData, register } = createDemoService(getBrowserStorage())
+
+function allRegistrations(state: DemoState) {
+  return [...seededRegistrations, ...state.registrations]
+}
+
+export function getOwnRegistrations(state: DemoState, playerId: string) {
+  if (state.role !== 'customer' || playerId !== DEMO_PLAYER_ID) return []
+
+  return allRegistrations(state)
+    .filter((registration) => registration.playerId === playerId)
+    .sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt))
+}
 
 function getAvailability(state: DemoState, session: Session): SessionAvailability {
-  const registered = [...seededRegistrations, ...state.registrations]
+  const registered = allRegistrations(state)
     .filter((registration) => registration.sessionId === session.id).length
 
   return { capacity: session.capacity, registered, remaining: Math.max(0, session.capacity - registered) }
@@ -88,8 +147,35 @@ export function getTournamentView(state: DemoState, tournament: Tournament): Tou
   }
 }
 
+type RegistrationReview = { tournament: Tournament; session: Session; contactEmail: string }
+
+export function reviewRegistration(
+  state: DemoState,
+  input: RegisterInput,
+): Result<RegistrationReview, RegistrationError> {
+  if (state.role !== 'customer') return { ok: false, error: 'NOT_CUSTOMER' }
+
+  const tournament = tournaments.find((event) => event.id === input.tournamentId)
+  if (!tournament) return { ok: false, error: 'TOURNAMENT_NOT_FOUND' }
+  if (getOwnRegistrations(state, DEMO_PLAYER_ID).some((entry) => entry.tournamentId === tournament.id)) {
+    return { ok: false, error: 'ALREADY_REGISTERED' }
+  }
+
+  const status = getTournamentView(state, tournament).listingStatus
+  if (status !== 'registration-open' && status !== 'full') return { ok: false, error: 'REGISTRATION_CLOSED' }
+
+  const session = sessions.find((entry) => entry.id === input.sessionId && entry.tournamentId === tournament.id)
+  if (!session) return { ok: false, error: 'SESSION_NOT_FOUND' }
+  if (getAvailability(state, session).remaining === 0) return { ok: false, error: 'SESSION_FULL' }
+
+  const contactEmail = input.contactEmail.trim()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return { ok: false, error: 'INVALID_EMAIL' }
+
+  return { ok: true, value: { tournament, session, contactEmail } }
+}
+
 export function getTournamentEntrants(state: DemoState, tournamentId: string) {
-  const entrants = new Set([...seededRegistrations, ...state.registrations]
+  const entrants = new Set(allRegistrations(state)
     .filter((registration) => registration.tournamentId === tournamentId)
     .map((registration) => registration.playerId))
 

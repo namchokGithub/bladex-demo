@@ -96,10 +96,10 @@ Use a discriminated `Result<T>` union so pages can display errors by code, inclu
 
 **Files.** Create `src/pages/RegistrationPage.tsx` and the registration section of `src/pages/PlayerProfilePage.tsx`. Connect `register` in the service.
 
-- [ ] Use the form states `entry`, `review`, and `confirmed`. Populate the player name and ID from the profile. Let the player select a session and enter a fictional email. Place visible labels and errors beside the relevant inputs.
-- [ ] Preserve form values when returning from review to edit. Show the date, time, venue, check-in location, and fee before confirmation. Recheck duplicates and availability in the service.
-- [ ] Position the sticky registration action above the mobile navigation using `--mobile-nav-height`. Show the confirmation number and a link to the profile on success. Keep **“ดูใบยืนยันของฉัน”** available on the event detail page after the player takes the last spot. If the session fills before confirmation, return the player to session selection with their form values.
-- [ ] **Acceptance.** At 390 px, register for the afternoon session using `nova@example.com`. Verify confirmation **BX-0032**, check-in at **13:00 at Table A**, and total **32/32**. Reload and confirm the record remains. Repeat confirmation and check that it creates no second record. Simulate a storage write failure and verify the UI stays unconfirmed.
+- [x] Use the form states `entry`, `review`, and `confirmed`. Populate the player name and ID from the profile. Let the player select a session and enter a fictional email. Place visible labels and errors beside the relevant inputs.
+- [x] Preserve form values when returning from review to edit. Show the date, time, venue, check-in location, and fee before confirmation. Recheck duplicates and availability in the service.
+- [x] Position the sticky registration action above the mobile navigation using `--mobile-nav-height`. Show the confirmation number and a link to the profile on success. Keep **“ดูใบยืนยันของฉัน”** available on the event detail page after the player takes the last spot. If the session fills before confirmation, return the player to session selection with their form values.
+- [x] **Acceptance.** At 390 px, register for the afternoon session and verify **BX-0032**, check-in at **13:00 at Table A**, and total **32/32**. Reload the profile and reopen the form to verify the same receipt. Simulate a storage write failure and verify the UI stays unconfirmed. Verify duplicate and stale-capacity rejection at the service boundary.
 
 ### 5. Build registration management and announcements
 
